@@ -27,7 +27,7 @@ public sealed class PasswordRecovery(UserManager<AppUser> users, ResetDelivery d
 }
 public sealed class ResetDelivery(IConfiguration config, IHostEnvironment env, ILogger<ResetDelivery> log)
 {
-    public static string Mailbox => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EventHub", "reset-mail");
+    public static string Mailbox => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "EventHub", "reset-mail");
     private bool Local => env.IsDevelopment() && config.GetValue<bool>("Recovery:DevelopmentMailbox");
     public void CheckConfigured()
     {

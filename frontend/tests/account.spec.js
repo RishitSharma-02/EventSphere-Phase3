@@ -26,5 +26,5 @@ test('a participant registers, signs in, sees their role and signs out', async (
   await logout(page)
   await expect(page).toHaveURL(/\/login$/)
   await page.goBack()
-  await expect(page.getByRole('heading', { name: 'Sign in to EventHub' })).toBeVisible()
+ await expect(page.getByRole('heading', { name: 'Sign in to EventSphere' })).toBeVisible()
 })

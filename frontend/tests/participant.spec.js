@@ -23,7 +23,7 @@ test('role guards, transport failure, retry and session expiry',async({page,requ
  const person=await newPerson(request);await page.clock.install();await login(page,person)
  await route(page,'/account/participant/users');await expect(page.getByRole('heading',{name:'Access restricted'})).toBeVisible();await page.getByRole('link',{name:'Back to dashboard'}).click()
  monitor('/api/events',0);monitor('/api/categories',0);monitor('/api/notifications',0);monitor('/api/access',0)
- await context.setOffline(true);await nav(page,'Discover events');await expect(page.getByRole('alert').first()).toContainText('Cannot reach EventHub')
+ await context.setOffline(true);await nav(page,'Discover events');await expect(page.getByRole('alert').first()).toContainText('Cannot reach EventSphere')
  await context.setOffline(false);await page.getByRole('button',{name:'Retry'}).click();await expect(page.getByLabel('Search events')).toBeVisible()
  await page.clock.fastForward('01:01:00');await expect(page).toHaveURL(/\/login$/);await expect(page.getByText('Your session expired. Sign in again.')).toBeVisible()
 })
