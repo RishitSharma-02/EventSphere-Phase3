@@ -1,0 +1,87 @@
+name: EventHub CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      ASPNETCORE_ENVIRONMENT: Development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install pinned npm
+        run: npm install --global npm@11.3.0
+      - name: Start disposable SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MSSQL_SA_PASSWORD="Eh9!$(openssl rand -hex 24)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          docker run -d --name eventhub-sql -e ACCEPT_EULA=Y -e MSSQL_PID=Express -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          ready=0
+          for attempt in {1..60}; do
+            if docker exec -e SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" eventhub-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1" >/dev/null 2>&1; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          connection="Server=127.0.0.1,1433;Database=EventHubCI;User ID=sa;Password=$MSSQL_SA_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+          key=$(openssl rand -base64 48)
+          echo "::add-mask::$key"
+          {
+            echo "ConnectionStrings__EventHub=$connection"
+            echo "EVENTHUB_TEST_SQL=$connection"
+            echo "Jwt__SigningKey=$key"
+            echo "DevelopmentSeed__Enabled=true"
+          } >> "$GITHUB_ENV"
+          for role in Admin Organiser Participant; do
+            password="Eh9!$(openssl rand -hex 24)"
+            echo "::add-mask::$password"
+            echo "DevelopmentSeed__${role}__Email=${role,,}@ci.example.test" >> "$GITHUB_ENV"
+            echo "DevelopmentSeed__${role}__Password=$password" >> "$GITHUB_ENV"
+          done
+      - name: Restore, build and run SQL integration tests
+        run: |
+          dotnet restore EventHub.sln --locked-mode -m:1
+          dotnet tool restore
+          dotnet build EventHub.sln -c Release --no-restore -m:1
+          dotnet test EventHub.sln -c Release --no-build -m:1
+      - name: Apply migrations and initialise development roles
+        run: |
+          dotnet ef database update --project src/EventHub.Infrastructure --startup-project src/EventHub.API --configuration Release --no-build
+          dotnet run --project src/EventHub.API -c Release --no-build --no-launch-profile -- --initialize
+      - name: Install frontend, test and build
+        working-directory: frontend
+        run: |
+          npm ci --strict-peer-deps
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium --only-shell
+      - name: Execute browser journeys against API and SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project src/EventHub.API -c Release --no-build --launch-profile EventHub.API > "$RUNNER_TEMP/eventhub-api.log" 2>&1 &
+          api_pid=$!
+          cd frontend
+          npm run dev > "$RUNNER_TEMP/eventhub-web.log" 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          curl --retry 40 --retry-delay 1 --retry-all-errors --fail --silent --output /dev/null http://localhost:5080/health/ready
+          curl --retry 40 --retry-delay 1 --retry-all-errors --fail --silent --output /dev/null http://localhost:5173
+          npm run test:e2e
+      - name: Remove disposable database container
+        if: always()
+        run: docker rm -f eventhub-sql >/dev/null 2>&1 || true

@@ -1,0 +1,11 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {eventActions,dateBoundary,localInput,initials} from '../src/utils/format.js'
+import {query,request,ApiError} from '../src/services/api.js'
+const now=Date.parse('2026-08-15T08:00:00Z'),event={status:'Published',startsAt:'2026-08-15T09:00:00Z',endsAt:'2026-08-15T11:00:00Z',registrationClosesAt:'2026-08-15T08:30:00Z'}
+test('registration, editing, marking and completion follow the event clock',()=>{assert.equal(eventActions(event,now).register,true);assert.equal(eventActions(event,Date.parse(event.registrationClosesAt)).register,false);assert.equal(eventActions(event,Date.parse(event.startsAt)).attendance,true);assert.equal(eventActions(event,Date.parse(event.startsAt)).edit,false);assert.equal(eventActions(event,Date.parse(event.endsAt)).complete,true)})
+test('draft and terminal events expose appropriate actions',()=>{assert.equal(eventActions({...event,status:'Draft'},now).delete,true);assert.equal(eventActions({...event,status:'Draft'},now).register,false);assert.equal(eventActions({...event,status:'Cancelled'},now).attendance,false);assert.equal(eventActions({...event,status:'Completed'},now).edit,false)})
+test('filters encode search terms and keep explicit false and zero',()=>assert.equal(query('/api/events',{search:'A & B',empty:'',isActive:false,page:0}),'/api/events?search=A+%26+B&isActive=false&page=0'))
+test('calendar inputs use local dates and an exclusive next-day boundary',()=>{assert.equal(localInput(dateBoundary('2026-08-15',true)),'2026-08-16T00:00');assert.equal(localInput(''),'');assert.equal(initials('  Jordan   Lee '),'JL')})
+test('202 and 204 can carry an empty body',async t=>{for(const status of [202,204]){t.mock.method(globalThis,'fetch',async()=>new Response(null,{status}));assert.equal(await request('/api/auth/forgot-password'),null);t.mock.restoreAll()}})
+test('Problem Details fields and status survive transport',async t=>{t.mock.method(globalThis,'fetch',async()=>Response.json({errors:{capacity:['Capacity must be positive.']}},{status:400}));await assert.rejects(request('/api/events'),e=>e instanceof ApiError&&e.status===400&&e.message==='Capacity must be positive.')})

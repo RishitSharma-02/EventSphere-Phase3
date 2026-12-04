@@ -1,0 +1,30 @@
+import { randomUUID } from 'node:crypto'
+import { test, expect, nav, logout, shot } from './support.js'
+
+test('a participant registers, signs in, sees their role and signs out', async ({ page }, info) => {
+  const email = randomUUID() + '@browser.test'
+  const password = 'Eh7!' + randomUUID()
+  await page.goto('/account/admin')
+  await expect(page).toHaveURL(/\/login$/)
+  await shot(page, info, 'login')
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  await page.getByLabel('Full name').fill('Browser Participant')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('status')).toContainText('Account created')
+  await expect(page.getByLabel('Email address')).toHaveValue(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/account\/participant$/)
+  await nav(page, 'My profile')
+  await expect(page.locator('dd').filter({ hasText: /^Participant$/ })).toBeVisible()
+  await expect(page.getByText(email, { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await logout(page)
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Sign in to EventHub' })).toBeVisible()
+})

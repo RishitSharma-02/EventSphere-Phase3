@@ -1,0 +1,7 @@
+import {useAuth} from '../../context/AuthContext'
+import {useResource,useAction} from '../../hooks/data'
+import {DataState,Heading,Panel,Field,ErrorBox} from '../../components/common/UI'
+export default function Settings(){const {api}=useAuth(),r=useResource('/api/admin/settings'),a=useAction()
+ function save(ev){ev.preventDefault();const value=Number(new FormData(ev.currentTarget).get('hours'));a.run(()=>api('/api/admin/settings',{method:'PUT',body:{reminderLeadHours:value}}),'Reminder settings saved.')}
+ return <><Heading title="Workspace settings" description="Configure upcoming event reminders."/><div className="narrow"><Panel title="Event reminders"><div className="panel-body"><DataState resource={r}>{d=><form onSubmit={save}><Field label="Reminder lead time (hours)" hint="Confirmed participants receive one reminder within this window."><input type="number" name="hours" min="1" max="168" required defaultValue={d.reminderLeadHours}/></Field><button className="btn-solid" disabled={a.busy}>Save settings</button></form>}</DataState></div></Panel><Panel title="Reminder scan"><div className="panel-body"><p>The API checks for eligible bookings every minute. You can also run a scan now.</p><button className="btn-lightline" disabled={a.busy} onClick={()=>a.run(()=>api('/api/admin/reminders/run',{method:'POST'}),d=>d.created+' new reminders created.')}>Run reminder scan</button></div></Panel><ErrorBox error={a.error}/></div></>
+}

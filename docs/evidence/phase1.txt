@@ -1,0 +1,176 @@
+Locked restore, final build and xUnit result
+============================================
+Restore backend lockfiles
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Build Release
+  EventHub.Domain -> src/EventHub.Domain/bin/Release/net10.0/EventHub.Domain.dll
+  EventHub.Application -> src/EventHub.Application/bin/Release/net10.0/EventHub.Application.dll
+  EventHub.Infrastructure -> src/EventHub.Infrastructure/bin/Release/net10.0/EventHub.Infrastructure.dll
+  EventHub.API -> src/EventHub.API/bin/Release/net10.0/EventHub.API.dll
+  EventHub.Tests -> tests/EventHub.Tests/bin/Release/net10.0/EventHub.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.19
+Run xUnit tests against disposable SQL Server test databases
+Test run for tests/EventHub.Tests/bin/Release/net10.0/EventHub.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 4 s - EventHub.Tests.dll (net10.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.
+Install frontend lockfile
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+added 29 packages in 2s
+Build frontend
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventhub-frontend@0.1.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 2213 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.29 kB
+dist/assets/index-DRsTi4_u.css  232.83 kB │ gzip: 31.80 kB
+dist/assets/index-D134PhM6.js   269.68 kB │ gzip: 86.20 kB
+
+✓ built in 405ms
+
+Individual xUnit results
+========================
+Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 61, bytes: 48, expected: False) [6 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 15, bytes: 16, expected: False) [< 1 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 0, bytes: 48, expected: False) [< 1 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 15, bytes: 32, expected: True) [< 1 ms]
+  Passed EventHub.Tests.DatabaseFoundationTests.Migration_enforces_capacity_and_one_active_booking_while_preserving_history [325 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "participant", allowed: "participant") [375 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "organiser", allowed: "organiser") [70 ms]
+  Passed EventHub.Tests.DatabaseFoundationTests.Seed_email_collision_cannot_elevate_a_registered_participant [206 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "admin", allowed: "admin") [92 ms]
+  Passed EventHub.Tests.AuthenticationTests.Concurrent_case_insensitive_registrations_create_one_complete_account [208 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/organiser") [5 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/participant") [1 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/auth/me") [1 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/admin") [1 ms]
+  Passed EventHub.Tests.AuthenticationTests.Stored_account_and_role_changes_invalidate_existing_access(deactivate: False) [176 ms]
+  Passed EventHub.Tests.AuthenticationTests.Stored_account_and_role_changes_invalidate_existing_access(deactivate: True) [157 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "weak", displayName: "Name") [7 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "Valid-Password123", displayName: " ") [2 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "alllowercasepassword", displayName: "Name") [4 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "invalid", password: "Valid-Password123", displayName: "Name") [1 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "issuer") [58 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "audience") [51 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "signature") [60 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "expired") [78 ms]
+  Passed EventHub.Tests.AuthenticationTests.Registration_assigns_participant_and_persists_an_Identity_hash [205 ms]
+  Passed EventHub.Tests.AuthenticationTests.Public_registration_rejects_role_field_and_creates_no_user [8 ms]
+  Passed EventHub.Tests.AuthenticationTests.Sign_out_revokes_all_previously_issued_tokens [184 ms]
+  Passed EventHub.Tests.AuthenticationTests.Repeated_wrong_passwords_lock_the_account [344 ms]
+  Passed EventHub.Tests.AuthenticationTests.Initialization_is_repeatable_and_production_seed_is_rejected [31 ms]
+  Passed EventHub.Tests.AuthenticationTests.Health_and_development_openapi_match_the_live_api [150 ms]
+Test Run Successful.
+Total tests: 30
+     Passed: 30
+
+SQL Server catalog
+==================
+Edition Version
+------- -------
+Express Edition (64-bit) 16.0.4325.4
+compatibility_level
+-------------------
+160
+MigrationId
+-----------
+20261201084224_InitialFoundation
+name
+----
+__EFMigrationsHistory
+AspNetRoleClaims
+AspNetRoles
+AspNetUserClaims
+AspNetUserLogins
+AspNetUserRoles
+AspNetUsers
+AspNetUserTokens
+Bookings
+Categories
+Events
+Notifications
+Name
+----
+Event Organiser
+Participant
+Super Admin
+name filter_definition
+---- -----------------
+IX_Bookings_EventId_ParticipantId ([Status]<>(2))
+
+EF migration, first and second application
+==========================================
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+info: Microsoft.EntityFrameworkCore.Migrations[20411]
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20261201084224_InitialFoundation'.
+Applying migration '20261201084224_InitialFoundation'.
+Done.
+info: Microsoft.EntityFrameworkCore.Migrations[20411]
+      Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+info: Microsoft.EntityFrameworkCore.Migrations[20405]
+      No migrations were applied. The database is already up to date.
+No migrations were applied. The database is already up to date.
+Done.
+
+Final desktop/mobile browser journey
+====================================
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eventhub-frontend@0.1.0 test:e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+(node:2572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › tests/account.spec.js:4:1 › a participant registers, signs in, sees their role and signs out (1.9s)
+(node:2661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [mobile] › tests/account.spec.js:4:1 › a participant registers, signs in, sees their role and signs out (855ms)
+
+  2 passed (3.8s)
+
+Additional browser and HTTP checks
+==================================
+Super Admin browser sign-in, own area, sign-out: passed
+Event Organiser browser sign-in, own area, sign-out: passed
+CORS http://localhost:5173 => http://localhost:5173
+CORS https://unlisted.example => no allow-origin header
+OpenAPI 201 / 204 and operation bearer metadata: passed
+
+NuGet package advisory check
+============================
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `EventHub.API` has no vulnerable packages given the current sources.
+The given project `EventHub.Infrastructure` has no vulnerable packages given the current sources.
+The given project `EventHub.Application` has no vulnerable packages given the current sources.
+The given project `EventHub.Domain` has no vulnerable packages given the current sources.
+The given project `EventHub.Tests` has no vulnerable packages given the current sources.
+
+Clean ZIP extraction, scripts/test.ps1
+====================================
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Passed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 4 s - EventHub.Tests.dll (net10.0)
+✓ built in 283ms

@@ -1,0 +1,159 @@
+Verification environment
+10.0.404
+Microsoft.AspNetCore.App 10.0.15 [<tools>/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.15 [<tools>/dotnet/shared/Microsoft.NETCore.App]
+Entity Framework Core .NET Command-line Tools
+10.0.15
+v22.14.0
+11.3.0
+7.6.10
+Edition ProductVersion compatibility_level
+------- -------------- -------------------
+Express Edition (64-bit) 16.0.4325.4 160
+
+Original baseline
+Passed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 5 s - EventHub.Tests.dll (net10.0)
+
+SQL Server upgrade
+Applying migration '20261201192508_CoreOperations'.
+Done.
+
+Repeat and model drift
+No migrations were applied. The database is already up to date.
+Done.
+No changes have been made to the model since the last migration.
+
+SQL catalog
+MigrationId
+-----------
+20261201084224_InitialFoundation
+20261201192508_CoreOperations
+name is_unique filter_definition
+---- --------- -----------------
+IX_Bookings_EventId_ParticipantId 1 ([Status]<>(2))
+IX_Bookings_EventId_ParticipantId_RequestId 1 ([RequestId] IS NOT NULL)
+IX_Notifications_ReminderBookingId 1 ([ReminderBookingId] IS NOT NULL)
+ReminderLeadHours
+-----------------
+24
+
+SHA-256 over seeded identity rows, before and after the migration
+0818067c4fbe392dacd335a3d7dbe0a24014e72130d2751e18349115da876d64  -
+0818067c4fbe392dacd335a3d7dbe0a24014e72130d2751e18349115da876d64  -
+
+Release build from clean extraction
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+All named tests, detailed run
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 61, bytes: 48, expected: False) [6 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 15, bytes: 16, expected: False) [< 1 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 0, bytes: 48, expected: False) [< 1 ms]
+  Passed EventHub.Tests.JwtSettingsTests.Signing_key_and_lifetime_are_validated(minutes: 15, bytes: 32, expected: True) [< 1 ms]
+  Passed EventHub.Tests.DatabaseFoundationTests.Migration_enforces_capacity_and_one_active_booking_while_preserving_history [435 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "participant", allowed: "participant") [578 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "organiser", allowed: "organiser") [79 ms]
+  Passed EventHub.Tests.DatabaseFoundationTests.Seed_email_collision_cannot_elevate_a_registered_participant [273 ms]
+  Passed EventHub.Tests.AuthenticationTests.Each_role_can_only_open_its_authorized_area(account: "admin", allowed: "admin") [109 ms]
+  Passed EventHub.Tests.AuthenticationTests.Concurrent_case_insensitive_registrations_create_one_complete_account [1 s]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/organiser") [6 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/participant") [2 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/auth/me") [2 ms]
+  Passed EventHub.Tests.AuthenticationTests.Anonymous_request_requires_authentication(path: "/api/access/admin") [1 ms]
+  Passed EventHub.Tests.AuthenticationTests.Stored_account_and_role_changes_invalidate_existing_access(deactivate: False) [207 ms]
+  Passed EventHub.Tests.AuthenticationTests.Stored_account_and_role_changes_invalidate_existing_access(deactivate: True) [214 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "weak", displayName: "Name") [10 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "Valid-Password123", displayName: " ") [2 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "valid@user.test", password: "alllowercasepassword", displayName: "Name") [4 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_registration_returns_problem_details(email: "invalid", password: "Valid-Password123", displayName: "Name") [2 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "issuer") [63 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "audience") [57 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "signature") [91 ms]
+  Passed EventHub.Tests.AuthenticationTests.Invalid_token_is_rejected(scenario: "expired") [75 ms]
+  Passed EventHub.Tests.AuthenticationTests.Registration_assigns_participant_and_persists_an_Identity_hash [207 ms]
+  Passed EventHub.Tests.AuthenticationTests.Public_registration_rejects_role_field_and_creates_no_user [8 ms]
+  Passed EventHub.Tests.AuthenticationTests.Sign_out_revokes_all_previously_issued_tokens [221 ms]
+  Passed EventHub.Tests.AuthenticationTests.Repeated_wrong_passwords_lock_the_account [463 ms]
+  Passed EventHub.Tests.AuthenticationTests.Initialization_is_repeatable_and_production_seed_is_rejected [35 ms]
+  Passed EventHub.Tests.AuthenticationTests.Health_and_development_openapi_match_the_live_api [260 ms]
+  Passed EventHub.Tests.CoreApiTests.Ineligible_waiter_is_closed_before_next_eligible_waiter_is_promoted [1 s]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "link", variant: 5) [137 ms]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "venue", variant: 4) [139 ms]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "capacity", variant: 0) [193 ms]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "deadline", variant: 2) [119 ms]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "dates", variant: 1) [147 ms]
+  Passed EventHub.Tests.CoreApiTests.Create_rejects_invalid_event(name: "past", variant: 3) [136 ms]
+  Passed EventHub.Tests.CoreApiTests.Production_without_SMTP_cannot_use_the_development_mailbox [74 ms]
+  Passed EventHub.Tests.CoreApiTests.Concurrent_last_seat_has_one_confirmation_and_eleven_waiters [756 ms]
+ 12 simultaneous HTTP requests, capacity 1: SQL Server persisted 1 confirmed and 11 waitlisted, 12 distinct participants.
+  Passed EventHub.Tests.CoreApiTests.Ownership_lifecycle_visibility_link_and_booking_history [877 ms]
+  Passed EventHub.Tests.CoreApiTests.All_three_dashboards_reflect_real_changes_and_respect_role_scope [804 ms]
+  Passed EventHub.Tests.CoreApiTests.Attendance_completion_and_CSV_enforce_scope_and_confirmed_status [649 ms]
+  Passed EventHub.Tests.CoreApiTests.Capacity_growth_promotes_and_reduction_preserves_bookings [427 ms]
+  Passed EventHub.Tests.CoreApiTests.Concurrent_duplicate_request_is_replayable_after_cancellation [356 ms]
+  Passed EventHub.Tests.CoreApiTests.Concurrent_capacity_growth_and_registration_fill_exactly_the_new_capacity [403 ms]
+  Passed EventHub.Tests.CoreApiTests.Category_roles_uniqueness_references_search_and_deletion [228 ms]
+  Passed EventHub.Tests.CoreApiTests.Waiting_cancellation_and_closed_deadline_do_not_promote [538 ms]
+  Passed EventHub.Tests.CoreApiTests.Admin_user_search_role_changes_self_protection_and_revocation [446 ms]
+  Passed EventHub.Tests.CoreApiTests.Reminder_uniqueness_inbox_privacy_and_read_state [784 ms]
+  Passed EventHub.Tests.CoreApiTests.Reset_is_private_expiring_single_use_and_revokes_existing_JWT [395 ms]
+  Passed EventHub.Tests.CoreApiTests.Concurrent_cancellations_promote_exactly_the_first_two_once [604 ms]
+ 2 concurrent cancellations plus 1 duplicate: first 2 waiters promoted, 2 remaining, exactly 2 promotion notices.
+  Passed EventHub.Tests.CoreApiTests.Upgrade_preserves_preexisting_identity_event_booking_and_notification [826 ms]
+Test Run Successful.
+Total tests: 52
+     Passed: 52
+
+Concurrency reruns
+Run 1
+ 12 simultaneous HTTP requests, capacity 1: SQL Server persisted 1 confirmed and 11 waitlisted, 12 distinct participants.
+ 2 concurrent cancellations plus 1 duplicate: first 2 waiters promoted, 2 remaining, exactly 2 promotion notices.
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+
+Run 2
+ 12 simultaneous HTTP requests, capacity 1: SQL Server persisted 1 confirmed and 11 waitlisted, 12 distinct participants.
+ 2 concurrent cancellations plus 1 duplicate: first 2 waiters promoted, 2 remaining, exactly 2 promotion notices.
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+
+Run 3
+ 12 simultaneous HTTP requests, capacity 1: SQL Server persisted 1 confirmed and 11 waitlisted, 12 distinct participants.
+ 2 concurrent cancellations plus 1 duplicate: first 2 waiters promoted, 2 remaining, exactly 2 promotion notices.
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+
+Natural scheduler tick
+Scheduled worker created one persisted reminder after 58.4 seconds. No manual trigger used.
+
+Browser
+  ✓  1 [desktop] › tests/account.spec.js:4:1 › a participant registers, signs in, sees their role and signs out (2.4s)
+  ✓  2 [mobile] › tests/account.spec.js:4:1 › a participant registers, signs in, sees their role and signs out (877ms)
+  2 passed (5.8s)
+
+Clean PowerShell setup
+Restore pinned .NET packages
+Restore EF migration tool
+Restore was successful.
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+added 56 packages in 2s
+✓ 2213 modules transformed.
+✓ built in 312ms
+No migrations were applied. The database is already up to date.
+Setup complete. Run scripts/start.ps1 -Service Api and -Service Web in separate terminals.
+
+Clean PowerShell test
+Restore backend lockfiles
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Passed!  - Failed:     0, Passed:    52, Skipped:     0, Total:    52, Duration: 13 s - EventHub.Tests.dll (net10.0)
+added 56 packages in 2s
+✓ 2213 modules transformed.
+✓ built in 346ms

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../EventHub.Domain/EventHub.Domain.csproj" />
+  </ItemGroup>
+</Project>

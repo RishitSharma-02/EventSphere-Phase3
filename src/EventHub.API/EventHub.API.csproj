@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../EventHub.Infrastructure/EventHub.Infrastructure.csproj" />
+    <ProjectReference Include="../EventHub.Application/EventHub.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
+  </ItemGroup>
+  <PropertyGroup><UserSecretsId>EventHub-Phase1-Local-Development</UserSecretsId></PropertyGroup>
+</Project>
