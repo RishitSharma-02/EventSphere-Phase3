@@ -21,10 +21,32 @@ test('participant discovers events, receives a confirmed seat and a waitlist pla
 })
 test('role guards, transport failure, retry and session expiry',async({page,request,context,monitor})=>{
  const person=await newPerson(request);await page.clock.install();await login(page,person)
+ await expect(page.getByText('No upcoming bookings',{exact:true})).toBeVisible()
  await route(page,'/account/participant/users');await expect(page.getByRole('heading',{name:'Access restricted'})).toBeVisible();await page.getByRole('link',{name:'Back to dashboard'}).click()
+ // The heading alone appears before the dashboard request completes.
+ await expect(page).toHaveURL(/\/account\/participant$/)
+ await expect(page.getByText('No upcoming bookings',{exact:true})).toBeVisible()
  monitor('/api/events',0);monitor('/api/categories',0);monitor('/api/notifications',0);monitor('/api/access',0)
- await context.setOffline(true);await nav(page,'Discover events');await expect(page.getByRole('alert').first()).toContainText('Cannot reach EventSphere')
- await context.setOffline(false);await page.getByRole('button',{name:'Retry'}).click();await expect(page.getByLabel('Search events')).toBeVisible()
+ try {
+   await context.setOffline(true)
+   await nav(page,'Discover events')
+   await expect(page).toHaveURL(/\/account\/participant\/events$/)
+   await expect(page.getByRole('heading',{name:'Discover events',exact:true})).toBeVisible()
+   // Wait for both the category lookup and event list to report the outage.
+   await expect(page.getByRole('alert').filter({hasText:'Cannot reach EventSphere'})).toHaveCount(2)
+   await expect(page.getByRole('button',{name:'Retry',exact:true})).toBeVisible()
+ } finally { await context.setOffline(false) }
+ const [events,categories]=await Promise.all([
+   page.waitForResponse(r=>new URL(r.url()).pathname==='/api/events'&&r.request().method()==='GET'),
+   page.waitForResponse(r=>new URL(r.url()).pathname==='/api/categories'&&r.request().method()==='GET'),
+   page.getByRole('button',{name:'Retry',exact:true}).click(),
+ ])
+ expect(events.status()).toBe(200)
+ expect(categories.status()).toBe(200)
+ // Filters are visible even when the event API fails; verify real recovered data.
+ await expect(page.locator('.event-cards').or(page.getByText('No matching events',{exact:true}))).toBeVisible()
+ await expect(page.getByRole('alert')).toHaveCount(0)
+ await expect(page.getByLabel('Search events')).toBeVisible()
  await page.clock.fastForward('01:01:00');await expect(page).toHaveURL(/\/login$/);await expect(page.getByText('Your session expired. Sign in again.')).toBeVisible()
 })
 test('deactivation rejects an existing browser session',async({page,request,monitor})=>{
